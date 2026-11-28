@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Halaman WebView Terproteksi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      color: #38bdf8;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    /* Layar Pengunci */
+    #lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.98);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+
+    #lock-overlay.active {
+      display: flex;
+    }
+
+    .warning-title {
+      color: #f87171;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .counter {
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin: 16px 0 24px;
+    }
+
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Proteksi Native Aktif</h1>
+    <p>
+      Konten utama Anda berada di sini. Seluruh jendela mengambang otomatis disembunyikan dan sentuhan di luar aplikasi diblokir.
+    </p>
+  </div>
+
+  <!-- Overlay Pengunci -->
+  <div id="lock-overlay">
+    <div class="warning-title">Akses Dikunci</div>
+    <p id="lock-reason">Tutup aplikasi mengambang atau notifikasi untuk melanjutkan.</p>
+    <div class="counter">Total Pelanggaran: <span id="violation-count">0</span></div>
+    <button id="resume-btn">Lanjutkan</button>
+  </div>
+
+  <script>
+    const lockOverlay = document.getElementById('lock-overlay');
+    const lockReason = document.getElementById('lock-reason');
+    const violationDisplay = document.getElementById('violation-count');
+    const resumeBtn = document.getElementById('resume-btn');
+
+    let violationCount = 0;
+
+    // Fungsi global yang dipanggil oleh MainActivity.kt
+    window.triggerNativeLock = function(reason) {
+      if (lockOverlay.classList.contains('active')) return;
+      
+      violationCount++;
+      violationDisplay.textContent = violationCount;
+      lockReason.textContent = reason;
+      lockOverlay.classList.add('active');
+    };
+
+    // Fallback deteksi web jika terjadi perubahan fokus di dalam WebView
+    window.addEventListener('blur', () => {
+      window.triggerNativeLock('Fokus layar berpindah ke luar aplikasi.');
+    });
+
+    resumeBtn.addEventListener('click', () => {
+      lockOverlay.classList.remove('active');
+    });
+  </script>
+</body>
+</html>
